@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04  # pinned: ubuntu-latest has no Python 3.9 builds in setup-python
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile
+        run: python3 -m py_compile scripts/voice_bridge.py tests/test_voice_bridge.py examples/make_examples.py
+
+      - name: Unit tests (100% pass, zero skips)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          if grep -Eq "\.\.\. (skipped|FAIL|ERROR)|^(FAILED|OK \(skipped)" unittest.log; then echo "failing or non-passing tests found"; exit 1; fi
+          grep -q "^OK" unittest.log
+
+      - name: Offline dry run
+        run: bash examples/dry_run.sh
+
+      - name: Examples match their generator
+        run: |
+          mkdir -p regen
+          python3 examples/make_examples.py regen
+          for f in regen/*.json; do cmp "$f" "examples/$(basename "$f")"; done
+          rm -rf regen
+
+      - name: Secret, local-path, and branding hygiene scan (working tree + git history)
+        run: |
+          set -euo pipefail
+          fail=0
+          scan() {
+            local label="$1" pattern="$2"
+            if git grep -nIE "$pattern" HEAD -- . ; then echo "hygiene: $label found in working tree"; fail=1; fi
+            for c in $(git rev-list --all); do
+              if git grep -nIiE "$pattern" "$c" -- . ; then echo "hygiene: $label found in commit $c"; fail=1; fi
+            done
+          }
+          scan "local workspace path" '/work''space/'
+          scan "home directory path" '/ho''me/[a-z]'
+          scan "secret-like token" '(xai-[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|-----[B]EGIN [A-Z ]*PRIVATE KEY)'
+          scan "legacy persona name" 'Ki''ra'
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.(example|sample|template)$'; then echo "hygiene: .env file tracked"; fail=1; fi
+          exit "$fail"

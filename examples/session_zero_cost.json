@@ -1,0 +1,57 @@
+{
+  "branding": "GBS Playbook 10 // Sven",
+  "floor_control": {
+    "allow_brief_overlap": false,
+    "brief_overlap_max_ms": 1500,
+    "cooldown_ticks": 6,
+    "fairness_window_ticks": 12,
+    "human_hard_barge_in": true,
+    "max_simultaneous_speakers": 2,
+    "max_turns_per_window": 2,
+    "weights": {
+      "confidence": 1.0,
+      "fairness_penalty": 3.0,
+      "priority": 1.0,
+      "relevance": 2.0
+    }
+  },
+  "participants": [
+    {
+      "display_name": "Benjamin",
+      "id": "benjamin",
+      "role": "human"
+    },
+    {
+      "display_name": "Sven",
+      "id": "sven",
+      "role": "agent"
+    },
+    {
+      "display_name": "AgenTi_Cinema",
+      "id": "agenti_cinema",
+      "role": "agent"
+    }
+  ],
+  "schema": "gbs.voice-bridge.session.v1",
+  "session_id": "conference-zero-cost",
+  "spend": {
+    "active_backend": "local_open_weight",
+    "allow_paid": false,
+    "backends": {
+      "hosted_voice_api": {
+        "kind": "hosted_paid",
+        "llm_usd_per_turn": 0.002,
+        "stt_usd_per_audio_second": 0.0001,
+        "tts_usd_per_audio_second": 0.0003
+      },
+      "local_open_weight": {
+        "kind": "local_open_weight",
+        "llm_usd_per_turn": 0.0,
+        "stt_usd_per_audio_second": 0.0,
+        "tts_usd_per_audio_second": 0.0
+      }
+    },
+    "max_cost_usd": 0.0
+  },
+  "transcript_window": 8
+}

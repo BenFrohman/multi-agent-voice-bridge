@@ -1,0 +1,23 @@
+{
+  "description": "Same conference routed to a hosted paid voice backend; with the $0.00 default ceiling the spend gate fails closed before the first paid turn.",
+  "events": [
+    {
+      "duration_ms": 2500,
+      "speaker": "benjamin",
+      "text": "Let's run this on the hosted voice API.",
+      "type": "utterance"
+    },
+    {
+      "agent": "sven",
+      "confidence": 0.8,
+      "estimated_ms": 3000,
+      "intent": "raise_hand",
+      "interjection_type": "answer",
+      "priority": 5,
+      "relevance": 0.8,
+      "text": "Ready when you are.",
+      "type": "cue"
+    }
+  ],
+  "schema": "gbs.voice-bridge.events.v1"
+}

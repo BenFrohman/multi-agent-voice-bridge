@@ -1,0 +1,144 @@
+{
+  "description": "Human + Sven + AgenTi_Cinema; Dual-Sieve Verifier joins mid-call; simultaneous cues; human hard barge-in cancels an agent mid-sentence.",
+  "events": [
+    {
+      "type": "list_participants"
+    },
+    {
+      "duration_ms": 3200,
+      "speaker": "benjamin",
+      "text": "Okay team, let's plan the next cut. Who wants to start?",
+      "type": "utterance"
+    },
+    {
+      "agent": "sven",
+      "confidence": 0.9,
+      "estimated_ms": 4000,
+      "intent": "raise_hand",
+      "interjection_type": "answer",
+      "priority": 6,
+      "relevance": 0.9,
+      "text": "I'd start with the preview pass so we lock pacing before any full render.",
+      "type": "cue"
+    },
+    {
+      "agent": "agenti_cinema",
+      "confidence": 0.85,
+      "estimated_ms": 3500,
+      "intent": "raise_hand",
+      "interjection_type": "creative_note",
+      "priority": 5,
+      "relevance": 0.8,
+      "text": "And I'd pitch the opening shot on the riverfront before the title card.",
+      "type": "cue"
+    },
+    {
+      "agent": "sven",
+      "type": "agent_done"
+    },
+    {
+      "agent": "agenti_cinema",
+      "type": "agent_done"
+    },
+    {
+      "participant": {
+        "display_name": "Dual-Sieve Verifier",
+        "id": "dual_sieve_verifier",
+        "role": "agent"
+      },
+      "type": "join"
+    },
+    {
+      "type": "list_participants"
+    },
+    {
+      "duration_ms": 3800,
+      "speaker": "benjamin",
+      "text": "Dual-Sieve just joined. Can someone check whether the shot list claims hold up?",
+      "type": "utterance"
+    },
+    {
+      "agent": "sven",
+      "confidence": 0.9,
+      "estimated_ms": 5000,
+      "intent": "raise_hand",
+      "interjection_type": "answer",
+      "priority": 7,
+      "relevance": 0.9,
+      "text": "Sure, I can walk through every shot and...",
+      "type": "cue"
+    },
+    {
+      "agent": "dual_sieve_verifier",
+      "confidence": 0.9,
+      "estimated_ms": 3000,
+      "intent": "raise_hand",
+      "interjection_type": "fact_check",
+      "priority": 5,
+      "relevance": 0.95,
+      "text": "One claim in the shot list is still unverified; I'll flag it.",
+      "type": "cue"
+    },
+    {
+      "agent": "agenti_cinema",
+      "confidence": 0.7,
+      "estimated_ms": 3000,
+      "intent": "raise_hand",
+      "interjection_type": "creative_note",
+      "priority": 4,
+      "relevance": 0.6,
+      "text": "I have a note on the transition timing.",
+      "type": "cue"
+    },
+    {
+      "duration_ms": 2600,
+      "speaker": "benjamin",
+      "text": "Hold on, before anyone answers, let me clarify what I meant.",
+      "type": "utterance"
+    },
+    {
+      "duration_ms": 2400,
+      "speaker": "benjamin",
+      "text": "I only meant the three shots marked final. Go ahead.",
+      "type": "utterance"
+    },
+    {
+      "agent": "dual_sieve_verifier",
+      "confidence": 0.95,
+      "estimated_ms": 2800,
+      "intent": "raise_hand",
+      "interjection_type": "fact_check",
+      "priority": 6,
+      "relevance": 0.95,
+      "text": "Of the three final shots, all claims check out.",
+      "type": "cue"
+    },
+    {
+      "agent": "sven",
+      "confidence": 0.9,
+      "estimated_ms": 2500,
+      "intent": "raise_hand",
+      "interjection_type": "answer",
+      "priority": 8,
+      "relevance": 0.9,
+      "text": "Got it, I'll update the queue for those three.",
+      "type": "cue"
+    },
+    {
+      "agent": "dual_sieve_verifier",
+      "type": "agent_done"
+    },
+    {
+      "agent": "sven",
+      "type": "agent_done"
+    },
+    {
+      "participant": "agenti_cinema",
+      "type": "leave"
+    },
+    {
+      "type": "list_participants"
+    }
+  ],
+  "schema": "gbs.voice-bridge.events.v1"
+}
