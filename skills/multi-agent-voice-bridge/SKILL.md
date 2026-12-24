@@ -31,3 +31,21 @@ Use this skill when a task involves several agents on one live voice call, agent
 - Never put credentials in session files, events, reports, or code; use environment variables for any future live backend.
 - Report results from the generated trace and receipt. Do not claim real audio, STT/TTS, or network rooms were exercised: this tool models the control plane offline.
 - Receipts hash logical ticks only, never wall-clock time or local paths.
+
+## Text Hot-Join Multiplexer (v1.1)
+
+Use `scripts/text_multiplex.py` when a task is about adding another bot to an already-running 1:1 text thread (mid-thread hot-join), addressing several bots from one text line, or handing a scoped context snapshot to a newly joined specialist.
+
+1. `python3 scripts/text_multiplex.py parse "@Sven @DualSieve <message>" --thread thread.json` parses `@bot` targets, `+join @Bot[:role]` and `-leave @Bot` directives, and the message (put `--` before a line starting with `-leave`).
+2. `python3 scripts/text_multiplex.py hot-join thread.json --bot DualSieve --role verifier [--window N]` prints the scoped context snapshot with `context_snapshot_sha256`.
+3. `python3 scripts/text_multiplex.py verify-snapshot snapshot.json --thread thread.json` fails closed if the snapshot is tampered or a required invariant is missing.
+4. `python3 scripts/text_multiplex.py simulate thread.json events.json --output report.json` runs the deterministic simulation: hot-join, parallel fan-out, arbitration, spend gate, receipt.
+5. `python3 scripts/text_multiplex.py verify-receipt report.json` checks the receipt and re-verifies every embedded snapshot.
+
+Text hot-join rules:
+
+- A hot-join hands the incoming bot a read-only snapshot (`thread_id`, `turn_range`, `summary_facts`, `locked_invariants`, `context_snapshot_sha256`). It never edits the primary bot's skills or harness; the report records `skills_fingerprints.unchanged`.
+- The primary bot of the 1:1 thread cannot be removed with `-leave`, and the human cannot be joined as a bot.
+- Multi-target lines fan out in parallel; replies are ordered by priority + relevance + confidence minus fairness penalties, ties by priority then bot id.
+- Same $0.00 default spend gate: paid backends need `--allow-paid` and stay bounded by `--max-cost`.
+- This is an offline reference model; it does not modify the host app's address bar.

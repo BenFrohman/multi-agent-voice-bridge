@@ -1,0 +1,361 @@
+{
+  "description": "Text Hot-Join Multiplexer v1.1 demo bundle: a weeks-long 1:1 thread plus the address-bar events that hot-join a specialist mid-thread.",
+  "events": {
+    "description": "Benjamin continues the 1:1 thread with Sven, hot-joins DualSieve with +join, addresses @Sven @DualSieve in parallel, checks snapshot integrity, and releases DualSieve with -leave.",
+    "events": [
+      {
+        "line": "@Sven Where did we land on the three unverified claims?",
+        "type": "line"
+      },
+      {
+        "bot": "sven",
+        "confidence": 0.9,
+        "interjection_type": "answer",
+        "priority": 6,
+        "relevance": 0.9,
+        "text": "All three are still open. I listed them but haven't verified them.",
+        "type": "reply"
+      },
+      {
+        "line": "+join @DualSieve:verifier",
+        "type": "line"
+      },
+      {
+        "line": "@Sven @DualSieve Please check the three open claims and tell me what holds.",
+        "type": "line"
+      },
+      {
+        "bot": "sven",
+        "confidence": 0.9,
+        "interjection_type": "answer",
+        "priority": 7,
+        "relevance": 0.85,
+        "text": "Here is the claim list and where each one came from.",
+        "type": "reply"
+      },
+      {
+        "bot": "dualsieve",
+        "confidence": 0.95,
+        "interjection_type": "fact_check",
+        "priority": 6,
+        "relevance": 0.95,
+        "text": "Two claims have constructive witnesses; the third is still unverified.",
+        "type": "reply"
+      },
+      {
+        "bot": "dualsieve",
+        "type": "check_snapshot"
+      },
+      {
+        "bot": "dualsieve",
+        "snapshot": {
+          "context_snapshot_sha256": "af7d11a8f0cd9e8812525bb05829ef56c2b8f5aef8efda554881332516b910ba",
+          "hot_joined_bot": "dualsieve",
+          "hot_joined_role": "verifier",
+          "joined_at_turn": 24,
+          "locked_invariants": [
+            "Tokens stay in environment variables, never in code.",
+            "Default spend is $0.00; paid routes need --allow-paid and --max-cost."
+          ],
+          "participants_at_join": [
+            "sven"
+          ],
+          "primary_bot": "sven",
+          "primary_bot_skills_sha256": "ed33bf67354d385f83811cbca5719cc9a212a415616d9bdb858b820ebfb5ee47",
+          "recent_turns": [
+            {
+              "speaker": "benjamin",
+              "text": "Keep the thread lean. Don't pile more skills onto you for one check.",
+              "turn": 19
+            },
+            {
+              "speaker": "sven",
+              "text": "Understood. A specialist can be pulled in for the check instead.",
+              "turn": 20
+            },
+            {
+              "speaker": "benjamin",
+              "text": "Decision: pace public posts, no bursts.",
+              "turn": 21
+            },
+            {
+              "speaker": "sven",
+              "text": "Noted. The queue spaces posts out across the day.",
+              "turn": 22
+            },
+            {
+              "speaker": "benjamin",
+              "text": "Fact: the spend gate default is $0.00.",
+              "turn": 23
+            },
+            {
+              "speaker": "sven",
+              "text": "Yes. Paid routes fail closed unless explicitly opted in with a ceiling.",
+              "turn": 24
+            }
+          ],
+          "required_invariants": [
+            "Sven's skills and harness stay unchanged by a hot-join.",
+            "Default spend is $0.00; paid routes need --allow-paid and --max-cost."
+          ],
+          "schema": "gbs.text-multiplex.snapshot.v1",
+          "scope": "read-only handoff; the primary bot's skills and harness are not modified",
+          "summary_facts": [
+            "Fact: the repo is stdlib only with a skill file, CLI, tests, and CI.",
+            "Decision: tokens stay in environment variables, never in code.",
+            "Open: three claims are still unverified.",
+            "Decision: pace public posts, no bursts.",
+            "Fact: the spend gate default is $0.00."
+          ],
+          "thread_id": "ben-sven-weeks-long-1to1",
+          "thread_turns_total": 24,
+          "turn_range": [
+            19,
+            24
+          ],
+          "window": 6
+        },
+        "type": "check_snapshot"
+      },
+      {
+        "line": "@Sven @DualSieve What should we fix first?",
+        "type": "line"
+      },
+      {
+        "bot": "sven",
+        "confidence": 0.9,
+        "interjection_type": "answer",
+        "priority": 8,
+        "relevance": 0.9,
+        "text": "I'd fix the third claim first and rerun the tests.",
+        "type": "reply"
+      },
+      {
+        "bot": "dualsieve",
+        "confidence": 0.9,
+        "interjection_type": "fact_check",
+        "priority": 6,
+        "relevance": 0.95,
+        "text": "Agreed: the third claim needs a witness before anything is published.",
+        "type": "reply"
+      },
+      {
+        "line": "-leave @DualSieve",
+        "type": "line"
+      },
+      {
+        "line": "@Sven Thanks. Keep the thread going as before.",
+        "type": "line"
+      },
+      {
+        "bot": "sven",
+        "confidence": 0.9,
+        "interjection_type": "answer",
+        "priority": 6,
+        "relevance": 0.9,
+        "text": "Will do. The thread and my skills are exactly as they were.",
+        "type": "reply"
+      }
+    ],
+    "schema": "gbs.text-multiplex.events.v1"
+  },
+  "schema": "gbs.text-multiplex.demo.v1",
+  "thread": {
+    "arbitration": {
+      "cooldown_ticks": 6,
+      "fairness_window_ticks": 12,
+      "max_turns_per_window": 2,
+      "weights": {
+        "confidence": 1.0,
+        "fairness_penalty": 3.0,
+        "priority": 1.0,
+        "relevance": 2.0
+      }
+    },
+    "branding": "GBS Playbook 10 // Sven",
+    "description": "A weeks-long 1:1 text thread between Benjamin and Sven. Mid-process, Benjamin hot-joins DualSieve to verify claims without changing Sven's skills.",
+    "locked_invariants": [
+      "Sven's skills and harness stay unchanged by a hot-join.",
+      "Tokens stay in environment variables, never in code.",
+      "Default spend is $0.00; paid routes need --allow-paid and --max-cost."
+    ],
+    "participants": [
+      {
+        "display_name": "Benjamin",
+        "id": "benjamin",
+        "role": "human"
+      },
+      {
+        "aliases": [
+          "Sven"
+        ],
+        "display_name": "Sven",
+        "id": "sven",
+        "role": "agent",
+        "skills": [
+          "route-tasks",
+          "draft-playbooks",
+          "keep-thread-context"
+        ]
+      }
+    ],
+    "primary_bot": "sven",
+    "required_invariants": [
+      "Sven's skills and harness stay unchanged by a hot-join.",
+      "Default spend is $0.00; paid routes need --allow-paid and --max-cost."
+    ],
+    "schema": "gbs.text-multiplex.thread.v1",
+    "snapshot_window": 6,
+    "spend": {
+      "active_backend": "local_open_weight",
+      "allow_paid": false,
+      "backends": {
+        "hosted_text_api": {
+          "kind": "hosted_paid",
+          "llm_usd_per_turn": 0.004
+        },
+        "hosted_voice_api": {
+          "kind": "hosted_paid",
+          "llm_usd_per_turn": 0.002,
+          "stt_usd_per_audio_second": 0.0001,
+          "tts_usd_per_audio_second": 0.0003
+        },
+        "local_open_weight": {
+          "kind": "local_open_weight",
+          "llm_usd_per_turn": 0.0,
+          "stt_usd_per_audio_second": 0.0,
+          "tts_usd_per_audio_second": 0.0
+        }
+      },
+      "max_cost_usd": 0.0
+    },
+    "summary_facts": [
+      "Fact: the repo is stdlib only with a skill file, CLI, tests, and CI.",
+      "Decision: tokens stay in environment variables, never in code.",
+      "Open: three claims are still unverified."
+    ],
+    "thread_id": "ben-sven-weeks-long-1to1",
+    "turns": [
+      {
+        "speaker": "benjamin",
+        "text": "Kicking off the repo scaffold for the new playbook. Keep it stdlib only.",
+        "turn": 1
+      },
+      {
+        "speaker": "sven",
+        "text": "Scaffold drafted: skill file, CLI, tests, CI. No third-party packages.",
+        "turn": 2
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Decision: tokens stay in environment variables, never in code.",
+        "turn": 3
+      },
+      {
+        "speaker": "sven",
+        "text": "Locked that in. The CLI reads credentials only from the environment.",
+        "turn": 4
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Fact: the first dry run passed on the local machine.",
+        "turn": 5
+      },
+      {
+        "speaker": "sven",
+        "text": "Good. Next I'll add the receipt check so reports are reproducible.",
+        "turn": 6
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Add SHA-256 receipts to every report.",
+        "turn": 7
+      },
+      {
+        "speaker": "sven",
+        "text": "Receipts added over canonical JSON, logical ticks only.",
+        "turn": 8
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Week two: let's write the paper draft from the passing build.",
+        "turn": 9
+      },
+      {
+        "speaker": "sven",
+        "text": "Paper draft outlined from the build logs and test output.",
+        "turn": 10
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Todo: keep the README consistent with the repo.",
+        "turn": 11
+      },
+      {
+        "speaker": "sven",
+        "text": "README updated to match the CLI and the examples.",
+        "turn": 12
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Fact: CI is green on Python 3.9 and 3.12.",
+        "turn": 13
+      },
+      {
+        "speaker": "sven",
+        "text": "Confirmed. Both matrix jobs pass with zero skipped tests.",
+        "turn": 14
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Week three: the claim list needs an independent check.",
+        "turn": 15
+      },
+      {
+        "speaker": "sven",
+        "text": "I can list every claim, but an independent verifier would be stronger.",
+        "turn": 16
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Open: which claims still lack a witness?",
+        "turn": 17
+      },
+      {
+        "speaker": "sven",
+        "text": "Three claims are marked unverified in the claim list.",
+        "turn": 18
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Keep the thread lean. Don't pile more skills onto you for one check.",
+        "turn": 19
+      },
+      {
+        "speaker": "sven",
+        "text": "Understood. A specialist can be pulled in for the check instead.",
+        "turn": 20
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Decision: pace public posts, no bursts.",
+        "turn": 21
+      },
+      {
+        "speaker": "sven",
+        "text": "Noted. The queue spaces posts out across the day.",
+        "turn": 22
+      },
+      {
+        "speaker": "benjamin",
+        "text": "Fact: the spend gate default is $0.00.",
+        "turn": 23
+      },
+      {
+        "speaker": "sven",
+        "text": "Yes. Paid routes fail closed unless explicitly opted in with a ceiling.",
+        "turn": 24
+      }
+    ]
+  }
+}

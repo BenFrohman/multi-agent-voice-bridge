@@ -135,7 +135,57 @@ The position of each event is its logical tick. Consecutive `cue` events form on
 | `examples/events_conference.json` | Mid-call join of Dual-Sieve Verifier, three simultaneous cue batches, human hard barge-in cancelling Sven mid-sentence, a fairness deferral, and a leave |
 | `examples/events_over_budget.json` | A short call that is blocked when routed to the hosted paid backend at the $0.00 default |
 | `examples/make_examples.py` | Regenerates the three JSON files; CI checks they match |
-| `examples/dry_run.sh` | Offline end-to-end dry run |
+| `examples/text_hot_join_demo.json` | Text Hot-Join Multiplexer demo bundle: a 24-turn 1:1 thread plus events that hot-join DualSieve mid-thread |
+| `examples/make_text_demo.py` | Regenerates `text_hot_join_demo.json`; the dry run checks it matches |
+| `examples/dry_run.sh` | Offline end-to-end dry run (voice bridge and text multiplexer) |
+
+## Text Hot-Join Multiplexer (v1.1)
+
+The voice bridge adds agents to a live call. The **Text Hot-Join Multiplexer** does the same for text: it pulls another bot into an **already-running 1:1 text thread**, even one that is weeks in progress, without starting a new room and without editing the skills or harness of the bot already in the thread. When the bot you have is not doing something exactly the way you need it, you add a lean specialist instead of bulking up the first bot.
+
+Implemented in `scripts/text_multiplex.py` (stdlib only). It reuses the voice bridge's canonical JSON, SHA-256 receipts, and `SpendGate`.
+
+| Part | What it does |
+| --- | --- |
+| Address-bar parser | Parses one line: leading `@bot1 @bot2` targets, `+join @Bot` / `+join @Bot:role` / `-leave @Bot` directives, then the message. `@` mentions inside the message are left alone. Bot names match case- and separator-insensitively (`@DualSieve`, `dual_sieve`). A line with no targets goes to the primary bot plus every hot-joined bot still present. |
+| Scoped context snapshot | On `+join`, builds a compact, deterministic snapshot for the incoming bot: `thread_id`, `primary_bot`, `hot_joined_bot`, `hot_joined_role`, `joined_at_turn`, `turn_range`, `recent_turns` (last `snapshot_window` turns), `summary_facts`, `locked_invariants`, `required_invariants`, `participants_at_join`, `primary_bot_skills_sha256`, and `context_snapshot_sha256`. |
+| Handoff verification | Recomputes `context_snapshot_sha256` and checks the thread id and every required invariant. A tampered, unsealed, or invariant-stripped snapshot is refused (`HOT_JOIN_REFUSED`, or a failed `SNAPSHOT_CHECK`), even if the hash was resealed. |
+| Parallel fan-out | A multi-target line is dispatched to every named bot in the same tick. A hot-joined bot receives its snapshot hash with the delivery; the primary bot keeps its own thread history. |
+| Turn arbitration | Candidate replies are ordered by the voice bridge's score: `w_priority * priority + w_relevance * relevance + w_confidence * confidence - fairness_penalty` (cooldown and monopoly window on recent first places). Ties break by priority, then bot id. The ordered replies are merged into the thread (`RESPONSES_MERGED`). |
+| Skills unchanged | Read-only fingerprints of each existing bot's skill list are recorded before and after; the report states `skills_fingerprints.unchanged`. |
+| Spend gate | Same $0.00 default. Each delivered bot turn costs one LLM turn on the active backend. A `hosted_paid` backend fails closed (`PAID_BACKEND_NOT_ALLOWED`) unless `--allow-paid`, and stays bounded by the ceiling (`CEILING_EXCEEDED`). A block stops the run. |
+
+```bash
+# Parse one address-bar line (use -- before a line that starts with -leave)
+python3 scripts/text_multiplex.py parse "@Sven @DualSieve Please check the three open claims." \
+    --thread thread.json
+python3 scripts/text_multiplex.py parse -- "-leave @DualSieve"
+
+# Build and verify the scoped context snapshot for a hot-join
+python3 scripts/text_multiplex.py hot-join thread.json --bot DualSieve --role verifier --window 6
+
+# Verify a snapshot on its own (exit 1 if tampered or missing a required invariant)
+python3 scripts/text_multiplex.py verify-snapshot snapshot.json --thread thread.json
+
+# Split the demo bundle, then simulate the weeks-long 1:1 thread with a mid-thread hot-join
+python3 -c "import json; d=json.load(open('examples/text_hot_join_demo.json')); \
+    json.dump(d['thread'], open('thread.json','w')); json.dump(d['events'], open('events.json','w'))"
+python3 scripts/text_multiplex.py simulate thread.json events.json --output text_report.json
+
+# Paid route: blocked at the $0.00 default; allowed only with explicit opt-in and a ceiling
+python3 scripts/text_multiplex.py simulate thread.json events.json --backend hosted_text_api
+python3 scripts/text_multiplex.py simulate thread.json events.json --backend hosted_text_api \
+    --allow-paid --max-cost 1.00
+
+# Verify the report receipt and re-verify every embedded snapshot
+python3 scripts/text_multiplex.py verify-receipt text_report.json
+```
+
+Thread manifest: `schema: "gbs.text-multiplex.thread.v1"`, `thread_id`, `primary_bot`, `participants` (exactly one `human`, optional `aliases` and `skills`), numbered `turns`, `summary_facts`, `locked_invariants`, `required_invariants`, `snapshot_window`, `arbitration`, and a `spend` block in the voice bridge's format. Events: `schema: "gbs.text-multiplex.events.v1"` with `line` (one address-bar line, optional `backend`), `reply` (a candidate reply from an addressed bot), and `check_snapshot` (re-verify a bot's snapshot, optionally a supplied copy). `examples/text_hot_join_demo.json` bundles a 24-turn Benjamin + Sven thread with the events that hot-join DualSieve; `examples/make_text_demo.py` regenerates it.
+
+Text multiplex exit codes: 0 success; 1 parse error, refused hot-join, invalid thread, `BLOCKED_SPEND_GATE`, `HOT_JOIN_REFUSED`, receipt mismatch, or failed snapshot check; 2 usage error.
+
+Scope: like the voice bridge, this models the control plane offline. It does not change the Grok Bot app's own text address bar; it is a reference design and test harness for mid-thread hot-join.
 
 ## Tokens and secrets
 
@@ -147,7 +197,7 @@ This repository models and verifies the conference control plane deterministical
 
 ## Tests
 
-`tests/test_voice_bridge.py` covers dynamic join/leave, cue-bus broadcasts and rolling context, simultaneous cue arbitration and tie-breaking, sequencing vs. brief overlap, anti-monopoly fairness, human hard barge-in, the spend gate (fail-closed, `--allow-paid`, ceiling), deterministic receipts, tamper detection, validation, CLI exit codes, and the dry run. CI runs it on `ubuntu-24.04` with Python 3.9 and 3.12 and fails on any skipped test.
+`tests/test_voice_bridge.py` covers dynamic join/leave, cue-bus broadcasts and rolling context, simultaneous cue arbitration and tie-breaking, sequencing vs. brief overlap, anti-monopoly fairness, human hard barge-in, the spend gate (fail-closed, `--allow-paid`, ceiling), deterministic receipts, tamper detection, validation, CLI exit codes, and the dry run. `tests/test_text_multiplex.py` covers the address-bar parser, context snapshot determinism and fail-closed verification, mid-thread hot-join, parallel fan-out, text arbitration and fairness, unchanged skill fingerprints, the spend gate, receipts, validation, and the CLI. CI runs it on `ubuntu-24.04` with Python 3.9 and 3.12 and fails on any skipped test.
 
 ## License
 
