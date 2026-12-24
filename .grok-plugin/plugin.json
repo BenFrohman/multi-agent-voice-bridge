@@ -1,0 +1,17 @@
+{
+  "name": "multi-agent-voice-bridge",
+  "version": "1.0.0",
+  "description": "Deterministic, offline reference model of a multi-agent voice conference layer: one human and N agents share one session, simultaneous agent cue intents are arbitrated by priority, relevance, and anti-monopoly fairness, human speech hard-barges in on agent turns, and a $0.00 default spend gate fails closed on unapproved paid voice backends.",
+  "author": {
+    "name": "Benjamin Stanley Frohman",
+    "url": "https://github.com/BenFrohman"
+  },
+  "homepage": "https://github.com/BenFrohman/multi-agent-voice-bridge",
+  "repository": "https://github.com/BenFrohman/multi-agent-voice-bridge",
+  "license": "MIT",
+  "keywords": [
+    "multi-agent-voice-bridge",
+    "multi-agent voice conference",
+    "voice bridge floor control"
+  ]
+}
